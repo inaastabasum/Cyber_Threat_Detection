@@ -28,3 +28,5 @@ Models/
 # CatBoost temporary files
 catboost_info/
 notebooks/catboost_info/
+__pycache__/
+*.py[cod]
