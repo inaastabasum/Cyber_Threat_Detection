@@ -1,20 +1,30 @@
-# Virtual environment
-venv/
 
-# Python cache
+# Python environment
+venv/
+.venv/
 __pycache__/
 *.pyc
 
 # Jupyter temporary files
 .ipynb_checkpoints/
+catboost_info/
+notebooks/catboost_info/
 
-# Environment variables
+# IDE settings
+.vscode/
+
+# Environment variables and secrets
 .env
-# Local system files
+
+# OS files
 .DS_Store
 Thumbs.db
-
-# Jupyter checkpoints
-.ipynb_checkpoints/
-# Project datasets
+# Dataset files
 Data/
+
+# Trained model files
+Models/
+
+# CatBoost temporary files
+catboost_info/
+notebooks/catboost_info/
