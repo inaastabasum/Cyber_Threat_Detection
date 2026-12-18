@@ -185,12 +185,10 @@ Cyber_Threat_Detection/
 - Model loading and sample prediction tested successfully.
 - Input preprocessing implemented and verified against all 60 model features using a reconstructed sample.
 - Deployment modules and FastAPI application structure created.
-- API endpoint testing and frontend integration pending.
-
+- FastAPI prediction endpoint implemented and tested successfully.
+- Frontend integration pending.
 ## Future Improvements
 
-- Complete API input validation and prediction endpoint implementation.
-- Test the API using FastAPI Swagger documentation.
 - Develop and integrate the application interface.
 - Perform end-to-end testing of the application.
 - Document deployment instructions and final project results.
