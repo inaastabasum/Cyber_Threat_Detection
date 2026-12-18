@@ -29,7 +29,7 @@ To develop a machine learning model that estimates cyber threat detection delays
 7. Model Evaluation
 8. Model Experimentation and Improvement
 9. Final Model Selection
-10. Model Deployment (In Progress)
+10. Model Deployment and API Development
 
 ## Tools and Technologies
 
@@ -41,13 +41,14 @@ To develop a machine learning model that estimates cyber threat detection delays
 - **Development Environment:** Jupyter Notebook, VS Code
 - **API Development:** FastAPI, Pydantic
 - **API Server:** Uvicorn
+- **Model Serialization:** Pickle
 - **Version Control:** Git and GitHub
 
 ## Dataset Overview
 
-- Total records: 87,021
-- Input features: 60
-- Target variable: `time_to_detection_hours`
+- **Total Records:** 87,021
+- **Input Features:** 60
+- **Target Variable:** `time_to_detection_hours`
 
 The target variable represents the elapsed time, in hours, between the initial compromise and the first identification of the threat.
 
@@ -93,29 +94,43 @@ The models were evaluated using:
 | Box-Cox CatBoost | 648.25 | 1448.49 | 0.6669 |
 | Combined Group Model | 726.50 | 1448.65 | 0.6668 |
 
-The Box-Cox CatBoost model was selected based on its overall test performance across the evaluated metrics.
+The Box-Cox CatBoost Regressor was selected as the final model based on its overall performance across the evaluated metrics.
+
+The selected model achieved an R² score of **0.6669** on the test dataset, indicating that it explains approximately 66.69% of the variation in detection delays.
+
+### Understanding Model Performance
+
+Predicting cyber threat detection delays is challenging due to the variability and distribution of the target variable.
+
+Some characteristics of the dataset that influence the modelling task include:
+
+- **Skewed Target Distribution:** Detection times have a strong right-skewed distribution, with a relatively small number of incidents having very long detection delays.
+- **Wide Range of Detection Times:** The target variable ranges from 0.1 to 8,760 hours, creating substantial variation between observations.
+- **Complex Relationships:** Detection delays depend on multiple interacting factors, including threat characteristics, security infrastructure, monitoring coverage, and organisational security maturity.
+
+These characteristics provide important context for interpreting the model's evaluation results. Although the model demonstrates meaningful predictive performance, the evaluation metrics also highlight the difficulty of estimating detection delays accurately across incidents with highly varying durations.
 
 ### Baseline Model Results
 
-| Model | MAE | RMSE | R² Score |
+| Model | MAE (hours) | RMSE (hours) | R² Score |
 |---|---:|---:|---:|
 | Linear Regression | 1173.40 | 1652.25 | 0.5666 |
 | Decision Tree Regression | 954.25 | 2032.42 | 0.3442 |
 
-The final selected model improved upon the baseline results.
+The final selected model improved upon the baseline results, particularly in terms of MAE, RMSE, and R² score.
 
 ## Model Deployment
 
-The deployment stage is currently in progress.
+The deployment stage involves converting the trained machine learning model into a reusable prediction application.
 
-The planned application uses:
+The application uses:
 
 - **Pickle:** Saving and loading the trained CatBoost model and its Box-Cox parameter.
 - **FastAPI:** Creating the prediction API.
 - **Pydantic:** Defining and validating prediction input data.
 - **Uvicorn:** Running the API server.
 
-The application will accept organisation and threat-related input features and return an estimated detection delay in hours.
+The application accepts organisation and threat-related input features, preprocesses them into the required model input format, and returns an estimated detection delay in hours.
 
 ## Project Structure
 
@@ -140,6 +155,7 @@ Cyber_Threat_Detection/
 │   └── model_deployment.ipynb
 │
 ├── src/
+│   ├── __init__.py
 │   ├── preprocessing.py
 │   ├── train.py
 │   ├── evaluate.py
@@ -167,14 +183,16 @@ Cyber_Threat_Detection/
 - Final model evaluation completed.
 - Trained model and associated parameters saved using Pickle.
 - Model loading and sample prediction tested successfully.
+- Input preprocessing implemented and verified against all 60 model features using a reconstructed sample.
 - Deployment modules and FastAPI application structure created.
-- API implementation and testing in progress.
+- API endpoint testing and frontend integration pending.
 
 ## Future Improvements
 
 - Complete API input validation and prediction endpoint implementation.
 - Test the API using FastAPI Swagger documentation.
-- Improve the application interface and usability.
+- Develop and integrate the application interface.
+- Perform end-to-end testing of the application.
 - Document deployment instructions and final project results.
 
 ## Repository Branches
@@ -184,4 +202,4 @@ Cyber_Threat_Detection/
 
 ---
 
-Note: This project demonstrates the application of machine learning in estimating cyber threat detection delays using historical incident data and organisational security characteristics. The model provides data-driven estimates that can support the understanding of factors influencing threat detection time.
+**Note:** This project demonstrates the application of machine learning in estimating cyber threat detection delays using historical incident data and organisational security characteristics. The model provides data-driven estimates that support the understanding of factors influencing threat detection time.
