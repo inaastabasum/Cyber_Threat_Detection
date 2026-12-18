@@ -1,12 +1,15 @@
-
 # Python environment
 venv/
 .venv/
+
+# Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
 
 # Jupyter temporary files
 .ipynb_checkpoints/
+
+# CatBoost temporary files
 catboost_info/
 notebooks/catboost_info/
 
@@ -15,18 +18,16 @@ notebooks/catboost_info/
 
 # Environment variables and secrets
 .env
+.env.*
 
 # OS files
 .DS_Store
 Thumbs.db
+
 # Dataset files
 Data/
 
-# Trained model files
-Models/
 
-# CatBoost temporary files
-catboost_info/
-notebooks/catboost_info/
-__pycache__/
-*.py[cod]
+
+# Backup application file
+app/main_backup.py
