@@ -30,6 +30,7 @@ To develop a machine learning model that estimates cyber threat detection delays
 8. Model Experimentation and Improvement
 9. Final Model Selection
 10. Model Deployment and API Development
+11. Frontend Development and API Integration
 
 ## Tools and Technologies
 
@@ -39,6 +40,7 @@ To develop a machine learning model that estimates cyber threat detection delays
 - **Machine Learning:** Scikit-learn, CatBoost
 - **Data Transformation:** SciPy
 - **Development Environment:** Jupyter Notebook, VS Code
+- **Frontend Development:** Streamlit
 - **API Development:** FastAPI, Pydantic
 - **API Server:** Uvicorn
 - **Model Serialization:** Pickle
@@ -121,16 +123,35 @@ The final selected model improved upon the baseline results, particularly in ter
 
 ## Model Deployment
 
-The deployment stage involves converting the trained machine learning model into a reusable prediction application.
+The deployment stage converts the trained machine learning model into a reusable prediction application.
 
-The application uses:
+### Backend Development
+
+The backend is developed using:
 
 - **Pickle:** Saving and loading the trained CatBoost model and its Box-Cox parameter.
 - **FastAPI:** Creating the prediction API.
 - **Pydantic:** Defining and validating prediction input data.
 - **Uvicorn:** Running the API server.
 
-The application accepts organisation and threat-related input features, preprocesses them into the required model input format, and returns an estimated detection delay in hours.
+The backend includes separate Python modules for preprocessing, training, evaluation, and prediction.
+
+### Frontend Development
+
+The frontend is developed using **Streamlit** with a dark-themed interface.
+
+It includes:
+
+- Home page and prediction navigation.
+- A four-step input form.
+- Dropdowns for predefined categorical values.
+- Numerical input fields with applicable range restrictions.
+- Input review before submitting a prediction.
+- Integration with the FastAPI prediction endpoint.
+- Result page displaying estimated detection delay in hours and days.
+- Error messages for API connection failures, timeouts, and unsuccessful requests.
+
+The frontend communicates with the backend through the `/predict` endpoint.
 
 ## Project Structure
 
@@ -164,39 +185,38 @@ Cyber_Threat_Detection/
 ├── app/
 │   └── main.py
 │
+├── frontend/
+│   └── streamlit_app.py
+│
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-## Current Progress
+## Project Completion Status
 
-- Data understanding completed.
-- Exploratory data analysis completed.
-- Data preprocessing completed.
-- Feature engineering and feature selection completed.
+- Data understanding and exploratory data analysis completed.
+- Data preprocessing, feature engineering, and feature selection completed.
 - Train, validation and test split completed (70–15–15).
-- Baseline Linear Regression and Decision Tree models trained and evaluated.
-- Additional model experimentation and hyperparameter tuning completed.
+- Baseline models trained and evaluated.
+- Model experimentation and hyperparameter tuning completed.
 - Box-Cox target transformation applied.
 - CatBoost selected as the final model.
 - Final model evaluation completed.
 - Trained model and associated parameters saved using Pickle.
 - Model loading and sample prediction tested successfully.
 - Input preprocessing implemented and verified against all 60 model features using a reconstructed sample.
-- Deployment modules and FastAPI application structure created.
 - FastAPI prediction endpoint implemented and tested successfully.
-- Frontend integration pending.
-## Future Improvements
-
-- Develop and integrate the application interface.
-- Perform end-to-end testing of the application.
-- Document deployment instructions and final project results.
+- Pydantic input schema and numerical and categorical validation implemented.
+- Streamlit frontend developed with a four-step input form and prediction result page.
+- Frontend integrated with the FastAPI prediction endpoint.
+- Input validation and error handling implemented across the application.
+- Project files organised and version-controlled using Git and GitHub.
 
 ## Repository Branches
 
 - `main` – Stable project version.
-- `dev` – Development and ongoing modifications.
+- `dev` – Development and project updates.
 
 ---
 
