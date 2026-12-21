@@ -1,11 +1,16 @@
 
-
+import logging
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from src.predict import predict_detection_time
+
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 
 app = FastAPI(
@@ -113,10 +118,18 @@ class PredictionInput(BaseModel):
 def predict(input_data: PredictionInput):
 
     try:
+        logger.info("Received prediction request")
+
+        # Convert validated input into dictionary
         input_dict = input_data.model_dump()
 
+        # Generate prediction
         predicted_hours = predict_detection_time(input_dict)
+
+        # Convert hours into days
         predicted_days = predicted_hours / 24
+
+        logger.info("Prediction completed successfully")
 
         return {
             "estimated_detection_delay_hours": round(
@@ -128,7 +141,28 @@ def predict(input_data: PredictionInput):
         }
 
     except ValueError as error:
+        logger.warning("Invalid prediction input: %s", error)
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
+        )
+
+    except FileNotFoundError:
+        logger.exception("Required model file was not found")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction model file is unavailable."
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Unexpected error during prediction")
+
+        raise HTTPException(
+            status_code=500,
+            detail="An internal error occurred while generating the prediction."
         )

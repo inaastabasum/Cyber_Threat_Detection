@@ -1,5 +1,10 @@
 
+import logging
 import pandas as pd
+
+
+# Configure logging
+logger = logging.getLogger(__name__)
 
 
 # 1. Nominal categorical mappings
@@ -111,29 +116,51 @@ def encode_simple_categories(input_data):
     into the numerical values expected by the model.
     """
 
-    # Encode binary categories
-    for feature, mapping in BINARY_MAPPINGS.items():
-        selected_value = input_data.pop(feature)
+    try:
+        # Encode binary categories
+        for feature, mapping in BINARY_MAPPINGS.items():
 
-        if selected_value not in mapping:
-            raise ValueError(
-                f"Invalid value for {feature}: {selected_value}"
-            )
+            if feature not in input_data:
+                raise ValueError(
+                    f"Missing required input: {feature}"
+                )
 
-        input_data[feature] = mapping[selected_value]
+            selected_value = input_data.pop(feature)
 
-    # Encode ordinal categories
-    for feature, mapping in ORDINAL_MAPPINGS.items():
-        selected_value = input_data.pop(feature)
+            if selected_value not in mapping:
+                raise ValueError(
+                    f"Invalid value for {feature}: {selected_value}"
+                )
 
-        if selected_value not in mapping:
-            raise ValueError(
-                f"Invalid value for {feature}: {selected_value}"
-            )
+            input_data[feature] = mapping[selected_value]
 
-        input_data[feature] = mapping[selected_value]
+        # Encode ordinal categories
+        for feature, mapping in ORDINAL_MAPPINGS.items():
 
-    return input_data
+            if feature not in input_data:
+                raise ValueError(
+                    f"Missing required input: {feature}"
+                )
+
+            selected_value = input_data.pop(feature)
+
+            if selected_value not in mapping:
+                raise ValueError(
+                    f"Invalid value for {feature}: {selected_value}"
+                )
+
+            input_data[feature] = mapping[selected_value]
+
+        return input_data
+
+    except ValueError:
+        raise
+
+    except Exception as error:
+        logger.exception("Error while encoding binary and ordinal categories")
+        raise RuntimeError(
+            "Failed to encode binary and ordinal categories."
+        ) from error
 
 
 def encode_categories(input_data):
@@ -142,24 +169,40 @@ def encode_categories(input_data):
     one-hot encoded columns expected by the model.
     """
 
-    encoded_features = {}
+    try:
+        encoded_features = {}
 
-    for category, options in CATEGORY_MAPPINGS.items():
-        selected_value = input_data.pop(category)
+        for category, options in CATEGORY_MAPPINGS.items():
 
-        if selected_value not in options:
-            raise ValueError(
-                f"Invalid value for {category}: {selected_value}"
-            )
+            if category not in input_data:
+                raise ValueError(
+                    f"Missing required input: {category}"
+                )
 
-        for option in options:
-            column_name = f"{category}_{option}"
+            selected_value = input_data.pop(category)
 
-            encoded_features[column_name] = (
-                1 if selected_value == option else 0
-            )
+            if selected_value not in options:
+                raise ValueError(
+                    f"Invalid value for {category}: {selected_value}"
+                )
 
-    return input_data | encoded_features
+            for option in options:
+                column_name = f"{category}_{option}"
+
+                encoded_features[column_name] = (
+                    1 if selected_value == option else 0
+                )
+
+        return input_data | encoded_features
+
+    except ValueError:
+        raise
+
+    except Exception as error:
+        logger.exception("Error while encoding nominal categories")
+        raise RuntimeError(
+            "Failed to encode nominal categories."
+        ) from error
 
 
 def preprocess_input(input_data, feature_names):
@@ -168,47 +211,76 @@ def preprocess_input(input_data, feature_names):
     features expected by the trained CatBoost model.
     """
 
-    # Work with a copy so the original input is not modified
-    input_data = input_data.copy()
+    try:
+        # Validate input data type
+        if not isinstance(input_data, dict):
+            raise TypeError(
+                "Input data must be provided as a dictionary."
+            )
 
-    # Convert binary and ordinal dropdown selections
-    input_data = encode_simple_categories(input_data)
+        if not isinstance(feature_names, (list, tuple)):
+            raise TypeError(
+                "Feature names must be provided as a list or tuple."
+            )
 
-    # Convert nominal dropdown selections into one-hot features
-    input_data = encode_categories(input_data)
+        # Work with a copy so the original input is not modified
+        input_data = input_data.copy()
 
-    # Check whether any expected model features are missing
-    missing_features = [
-        feature for feature in feature_names
-        if feature not in input_data
-    ]
+        # Convert binary and ordinal dropdown selections
+        input_data = encode_simple_categories(input_data)
 
-    if missing_features:
-        raise ValueError(
-            f"Missing required features: {missing_features}"
+        # Convert nominal dropdown selections into one-hot features
+        input_data = encode_categories(input_data)
+
+        # Check whether any expected model features are missing
+        missing_features = [
+            feature for feature in feature_names
+            if feature not in input_data
+        ]
+
+        if missing_features:
+            raise ValueError(
+                f"Missing required features: {missing_features}"
+            )
+
+        # Arrange features in the exact training order
+        input_df = pd.DataFrame(
+            [[input_data[feature] for feature in feature_names]],
+            columns=feature_names
         )
 
-    # Arrange features in the exact training order
-    input_df = pd.DataFrame(
-        [[input_data[feature] for feature in feature_names]],
-        columns=feature_names
-    )
-
-    # Convert all feature values into numerical values
-    input_df = input_df.apply(pd.to_numeric, errors="coerce")
-
-    # Check for missing or invalid numerical values
-    if input_df.isna().any().any():
-        raise ValueError(
-            "Input features must contain valid numerical values."
+        # Convert all feature values into numerical values
+        input_df = input_df.apply(
+            pd.to_numeric,
+            errors="coerce"
         )
 
-    # Check for infinite values
-    if not input_df.map(
-        lambda value: abs(value) != float("inf")
-    ).all().all():
-        raise ValueError(
-            "Input features must contain finite values."
+        # Check for missing or invalid numerical values
+        if input_df.isna().any().any():
+            raise ValueError(
+                "Input features must contain valid numerical values."
+            )
+
+        # Check for infinite values
+        if not input_df.map(
+            lambda value: abs(value) != float("inf")
+        ).all().all():
+            raise ValueError(
+                "Input features must contain finite values."
+            )
+
+        logger.info(
+            "Input preprocessing completed successfully. Features: %d",
+            len(feature_names)
         )
 
-    return input_df
+        return input_df
+
+    except (ValueError, TypeError):
+        raise
+
+    except Exception as error:
+        logger.exception("Unexpected error during input preprocessing")
+        raise RuntimeError(
+            "An unexpected error occurred during input preprocessing."
+        ) from error
