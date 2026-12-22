@@ -2,6 +2,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import requests
+import numpy as np
 
 
 # --------------------------------------------------
@@ -9,7 +10,7 @@ import requests
 # --------------------------------------------------
 
 st.set_page_config(
-    page_title="Cyber Threat Detection",
+    page_title="Cyber Threat Detection Delay Prediction",
     page_icon="🛡️",
     layout="wide"
 )
@@ -127,6 +128,96 @@ h1, h2, h3 {
 .subtitle {
     color: #A9B8C8;
     font-size: 16px;
+    line-height: 1.7;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #10243A;
+    border: 1px solid #29445C;
+    border-radius: 14px;
+    padding: 15px 20px;
+    margin-bottom: 32px;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 11px;
+    background: #27B69B;
+    color: #071A25;
+    font-size: 24px;
+}
+
+.brand-name {
+    color: #F1F5F9;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.brand-caption {
+    color: #A9B8C8;
+    font-size: 12px;
+    margin-top: 2px;
+    letter-spacing: 0.4px;
+}
+
+.hero-card {
+    background: linear-gradient(135deg, #172B40 0%, #10243A 100%);
+    border: 1px solid #29445C;
+    border-radius: 18px;
+    padding: 38px 34px;
+    margin: 12px 0 28px 0;
+}
+
+.hero-eyebrow {
+    color: #55D6BE;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    margin-bottom: 14px;
+}
+
+.hero-title {
+    color: #F1F5F9;
+    font-size: 42px;
+    font-weight: 850;
+    line-height: 1.18;
+    margin: 0 0 16px 0;
+}
+
+.hero-description {
+    color: #A9B8C8;
+    font-size: 17px;
+    line-height: 1.7;
+    max-width: 760px;
+    margin-bottom: 0;
+}
+
+.feature-card {
+    background-color: #172B40;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #29445C;
+    min-height: 175px;
+}
+
+.feature-card h3 {
+    color: #55D6BE;
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: #A9B8C8;
+    line-height: 1.6;
 }
 
 .section-card {
@@ -172,11 +263,17 @@ label {
 
 
 # --------------------------------------------------
-# HEADER
+# PERSISTENT APPLICATION HEADER
 # --------------------------------------------------
 
 st.markdown("""
-<p class="subtitle">CYBERSECURITY • MACHINE LEARNING</p>
+<div class="app-header">
+    <div class="brand-icon">🛡️</div>
+    <div>
+        <div class="brand-name">Cyber Threat Detection Delay Prediction</div>
+        <div class="brand-caption">CYBERSECURITY ANALYTICS</div>
+    </div>
+</div>
 """, unsafe_allow_html=True)
 
 
@@ -186,72 +283,54 @@ st.markdown("""
 
 if st.session_state.page == "home":
 
-    st.markdown(
-        '<h1 class="main-title">Cyber Threat Detection Delay Prediction</h1>',
-        unsafe_allow_html=True
-    )
-
     st.markdown("""
-    <p class="subtitle">
-    A predictive framework for estimating the time taken
-    to identify cyber threats.
-    </p>
-    """, unsafe_allow_html=True)
-
-    st.markdown("---")
-
-    st.markdown("## Project Overview")
-
-    st.markdown("""
-    <div class="section-card">
-    Cybersecurity teams face challenges in identifying active
-    threats within organisations.
-
-    This project uses historical cyber incident data and
-    machine learning to estimate the number of hours between
-    initial compromise and the first identification of a threat.
-
-    The prediction considers threat characteristics,
-    organisational details, security infrastructure,
-    and threat behaviour.
+    <div class="hero-card">
+        <div class="hero-eyebrow">CYBER THREAT ANALYSIS</div>
+        <h1 class="hero-title">Understand Cyber Threat Detection Delays</h1>
+        <p class="hero-description">
+            Estimate how long a cyber threat may take to be identified using
+            information about the threat, the organisation, and its security
+            infrastructure. Enter the relevant details and generate an
+            estimated detection delay in hours and days.
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("## What This Application Does")
+    st.markdown("## How It Works")
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
         st.markdown("""
-        <div class="section-card">
-        <h3>🛡️ Threat Analysis</h3>
-        <p>Enter details about the threat and its characteristics.</p>
+        <div class="feature-card">
+            <h3>🛡️ Threat Details</h3>
+            <p>Provide the threat type, access method, and other threat characteristics.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col2:
         st.markdown("""
-        <div class="section-card">
-        <h3>🏢 Organisation Profile</h3>
-        <p>Provide organisational and security infrastructure details.</p>
+        <div class="feature-card">
+            <h3>🏢 Organisation & Security</h3>
+            <p>Enter organisation details, security tools, monitoring coverage, and relevant history.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col3:
         st.markdown("""
-        <div class="section-card">
-        <h3>📊 Prediction</h3>
-        <p>Receive an estimated detection delay in hours and days.</p>
+        <div class="feature-card">
+            <h3>⏱️ Detection Delay Estimate</h3>
+            <p>Receive an estimated time to threat identification, displayed in hours and days.</p>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("---")
+    st.markdown("")
+    left, center, right = st.columns([1, 1.4, 1])
 
-    st.markdown("### Ready to estimate a detection delay?")
-
-    if st.button("Start Prediction →", type="primary"):
-        start_prediction()
-        navigate_to_top()
+    with center:
+        if st.button("Start Prediction →", type="primary", use_container_width=True):
+            start_prediction()
+            navigate_to_top()
 
 
 # --------------------------------------------------
@@ -687,6 +766,12 @@ elif st.session_state.page == "prediction":
 
                     st.error(f"Request error: {error}")
 
+                except Exception:
+                    st.error(
+                        "An unexpected error occurred while processing the prediction. "
+                        "Please try again or contact the administrator."
+                    )
+
 
 # --------------------------------------------------
 # RESULT PAGE
@@ -706,43 +791,50 @@ elif st.session_state.page == "result":
 
     result = st.session_state.prediction_result
 
-    if result is not None:
+    if isinstance(result, dict):
 
-        hours = result["estimated_detection_delay_hours"]
-        days = result["estimated_detection_delay_days"]
+        try:
+            hours = float(result["estimated_detection_delay_hours"])
+            days = float(result["estimated_detection_delay_days"])
 
-        st.success("Prediction generated successfully!")
+            if not (np.isfinite(hours) and np.isfinite(days)):
+                raise ValueError("Prediction values must be finite.")
 
-        col1, col2 = st.columns(2)
+            st.success("Prediction generated successfully!")
 
-        with col1:
+            col1, col2 = st.columns(2)
 
-            st.metric(
-                "Estimated Detection Delay",
-                f"{hours:,.2f} Hours"
+            with col1:
+                st.metric(
+                    "Estimated Detection Delay",
+                    f"{hours:,.2f} Hours"
+                )
+
+            with col2:
+                st.metric(
+                    "Estimated Duration",
+                    f"{days:,.2f} Days"
+                )
+
+            st.markdown("---")
+
+            st.markdown("""
+            <div class="section-card">
+            <h3>About This Prediction</h3>
+            The estimated detection delay is generated using our
+            trained CatBoost machine learning model, based on the
+            provided threat characteristics and organisational
+            security information.
+            </div>
+            """, unsafe_allow_html=True)
+
+        except (KeyError, TypeError, ValueError):
+            st.error(
+                "The prediction response was incomplete or invalid. "
+                "Please generate a new prediction."
             )
-
-        with col2:
-
-            st.metric(
-                "Estimated Duration",
-                f"{days:,.2f} Days"
-            )
-
-        st.markdown("---")
-
-        st.markdown("""
-        <div class="section-card">
-        <h3>About This Prediction</h3>
-        The estimated detection delay is generated using our
-        trained CatBoost machine learning model, based on the
-        provided threat characteristics and organisational
-        security information.
-        </div>
-        """, unsafe_allow_html=True)
 
     else:
-
         st.warning("No prediction result is available.")
 
     if st.button("Start New Assessment", type="primary"):
